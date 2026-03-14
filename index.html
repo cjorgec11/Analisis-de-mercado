@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Noticias del Mercado Financiero</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0e14;
+            --panel-bg: #151924;
+            --border-color: #2b313f;
+            --text-primary: #d1d4dc;
+            --text-secondary: #8a93a6;
+            --accent: #2962ff;
+            --accent-hover: #1e4bd8;
+            --positive: #00b894;
+            --negative: #d63031;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: var(--panel-bg);
+            padding: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+        .header-titulos {
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+        #ultima-actualizacion {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+        .header-controles {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+        input#input-busqueda {
+            padding: 0.7rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background-color: #0b0e14;
+            color: var(--text-primary);
+            outline: none;
+            font-size: 1rem;
+            width: 250px;
+            transition: border-color 0.3s;
+        }
+        input#input-busqueda:focus {
+            border-color: var(--accent);
+        }
+        button#btn-actualizar {
+            background-color: var(--accent);
+            border: none;
+            color: white;
+            padding: 0.7rem 1.2rem;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+        button#btn-actualizar:hover {
+            background-color: var(--accent-hover);
+        }
+        .dashboard {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 1.5rem;
+            margin: 2rem auto;
+            max-width: 1400px;
+            padding: 0 1rem;
+            align-items: start;
+        }
+        .panel {
+            background: var(--panel-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .panel h2 {
+            margin-top: 0;
+            font-size: 1.2rem;
+            color: #fff;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        .input-grupo {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .input-grupo input {
+            flex: 1;
+            padding: 0.6rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            background: #0b0e14;
+            color: white;
+        }
+        .input-grupo button {
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            padding: 0 1rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .lista-inversiones {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        .item-inversion {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255,255,255,0.03);
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+        .item-inversion strong { color: #fff; }
+        .btn-eliminar {
+            background: transparent;
+            color: var(--text-secondary);
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+        .btn-eliminar:hover { color: var(--negative); }
+        
+        .grid-noticias {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .tarjeta-noticia {
+            background: rgba(255,255,255,0.02);
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: border-color 0.2s;
+        }
+        .tarjeta-noticia:hover { border-color: var(--text-secondary); }
+        .tarjeta-noticia h3 {
+            margin-top: 0;
+            font-size: 1.4rem;
+        }
+        .tarjeta-noticia a {
+            color: #fff;
+            text-decoration: none;
+        }
+        .tarjeta-noticia a:hover {
+            color: var(--accent);
+        }
+        .tarjeta-noticia p {
+            line-height: 1.6;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+        .fuente {
+            display: inline-block;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            background: rgba(255,255,255,0.05);
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+        }
+        .footer-tarjeta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .badge-sentimiento {
+            font-size: 0.8rem;
+            font-weight: bold;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+        .sentimiento-positivo { background-color: var(--positive); }
+        .sentimiento-negativo { background-color: var(--negative); }
+        .sentimiento-neutral { background-color: #636e72; }
+        .mensaje {
+            text-align: center;
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            padding: 2rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-titulos">
+            <h1>Mercados al Día</h1>
+            <span id="ultima-actualizacion">Actualizado: --:--</span>
+        </div>
+        <div class="header-controles">
+            <input type="text" id="input-busqueda" placeholder="Buscar palabras clave..." autocomplete="off">
+            <button id="btn-actualizar">🔄 Actualizar</button>
+        </div>
+    </header>
+    
+    <div class="dashboard">
+        <aside class="panel-lateral">
+            <div class="panel">
+                <h2>Mi Portafolio</h2>
+                <div class="input-grupo">
+                    <input type="text" id="input-ticker" placeholder="Ej. AAPL, TSLA, MSFT..." autocomplete="off">
+                    <button id="btn-add-ticker">Añadir</button>
+                </div>
+                <ul id="lista-portafolio" class="lista-inversiones"></ul>
+            </div>
+            <div class="panel">
+                <h2>Previsión a 6 Meses</h2>
+                <canvas id="grafico-prevision"></canvas>
+            </div>
+        </aside>
+        <section class="panel-principal">
+            <div class="panel">
+                <h2>Noticias de tus Inversiones</h2>
+                <div id="contenedor-noticias" class="grid-noticias"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="Modelo.js"></script>
+    <script src="Vista.js"></script>
+    <script src="Controlador.js"></script>
+    <script src="aplicacion.js"></script>
+</body>
+</html>
